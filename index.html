@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wesam WAK | استوديو الإبداع الرقمي</title>
+    
+    <!-- Google Fonts: Cairo for premium Arabic typography -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Tailwind Configuration for Cyber Eclipse Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandDark: '#0D0E12',
+                        brandPurple: '#8B5CF6',
+                        brandCyan: '#06B6D4',
+                        brandSilver: '#94A3B8',
+                        glassBg: 'rgba(255, 255, 255, 0.03)',
+                        glassBorder: 'rgba(255, 255, 255, 0.08)'
+                    },
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'neon-purple': '0 0 20px rgba(139, 92, 246, 0.4)',
+                        'neon-cyan': '0 0 20px rgba(6, 182, 212, 0.4)',
+                        'glass': '0 8px 32px 0 rgba(0, 0, 0, 0.37)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Custom CSS for Animations, Glassmorphism, and Range Slider -->
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #0D0E12;
+            color: #FFFFFF;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #0D0E12; }
+        ::-webkit-scrollbar-thumb { background: #8B5CF6; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #06B6D4; }
+
+        /* Glassmorphism Utilities */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: all 0.3s ease;
+        }
+
+        .glass-input {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 0.75rem;
+            transition: all 0.3s ease;
+        }
+        .glass-input:focus {
+            outline: none;
+            border-color: #8B5CF6;
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        /* Neon Text & Gradients */
+        .text-gradient {
+            background: linear-gradient(135deg, #8B5CF6, #06B6D4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* Glow Animations */
+        .blob-1 {
+            position: absolute; width: 400px; height: 400px;
+            background: rgba(139, 92, 246, 0.15);
+            filter: blur(100px); border-radius: 50%;
+            top: -100px; right: -100px; z-index: -1;
+            animation: float 8s ease-in-out infinite;
+        }
+        .blob-2 {
+            position: absolute; width: 300px; height: 300px;
+            background: rgba(6, 182, 212, 0.15);
+            filter: blur(100px); border-radius: 50%;
+            bottom: -50px; left: -50px; z-index: -1;
+            animation: float 10s ease-in-out infinite reverse;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) scale(1); }
+            50% { transform: translateY(30px) scale(1.1); }
+            100% { transform: translateY(0px) scale(1); }
+        }
+
+        /* Custom Range Slider (Smart Negotiation) */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px; width: 24px;
+            border-radius: 50%;
+            background: #06B6D4;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 0 15px rgba(6, 182, 212, 0.8);
+            border: 2px solid #fff;
+            transition: transform 0.2s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%; height: 6px;
+            cursor: pointer;
+            background: rgba(255,255,255,0.1);
+            border-radius: 5px;
+        }
+        
+        /* Interactive Buttons */
+        .btn-neon {
+            background: linear-gradient(45deg, #8B5CF6, #06B6D4);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+        .btn-neon::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(45deg, #06B6D4, #8B5CF6);
+            z-index: -1; transition: opacity 0.3s ease; opacity: 0;
+        }
+        .btn-neon:hover::before { opacity: 1; }
+        .btn-neon:hover { box-shadow: 0 0 20px rgba(139, 92, 246, 0.6); transform: translateY(-2px); }
+
+        /* Views management */
+        .app-view { display: none; opacity: 0; transition: opacity 0.5s ease; }
+        .app-view.active { display: block; opacity: 1; }
+    </style>
+</head>
+<body class="relative min-h-screen flex flex-col">
+
+    <!-- Background Ambient Glows -->
+    <div class="blob-1"></div>
+    <div class="blob-2"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed w-full top-0 z-50 glass-panel !rounded-none !border-t-0 !border-l-0 !border-r-0 border-b border-glassBorder py-4 px-6 md:px-12">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <!-- Brand -->
+            <div class="flex items-center gap-2 cursor-pointer" onclick="switchView('home')">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brandPurple to-brandCyan flex items-center justify-center font-bold text-xl shadow-neon-purple">
+                    W
+                </div>
+                <span class="font-bold text-2xl tracking-wide">Wesam <span class="text-gradient">WAK</span></span>
+            </div>
+            
+            <!-- Desktop Links -->
+            <div class="hidden md:flex gap-8 items-center text-sm font-semibold text-brandSilver">
+                <a href="#" onclick="switchView('home')" class="hover:text-white transition-colors">الرئيسية</a>
+                <a href="#" onclick="switchView('home'); setTimeout(()=>document.getElementById('portfolio').scrollIntoView(), 100)" class="hover:text-white transition-colors">معرض الأعمال</a>
+                <a href="#" onclick="switchView('crm')" class="hover:text-brandPurple transition-colors flex items-center gap-1">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    الإدارة (Demo)
+                </a>
+                <button onclick="switchView('onboarding')" class="btn-neon text-white px-6 py-2 rounded-full font-bold">ابدأ مشروعك</button>
+            </div>
+            
+            <!-- Mobile Menu Toggle -->
+            <button class="md:hidden text-brandSilver hover:text-white" onclick="document.getElementById('mobileMenu').classList.toggle('hidden')">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
+            </button>
+        </div>
+        
+        <!-- Mobile Links -->
+        <div id="mobileMenu" class="hidden md:hidden flex flex-col gap-4 mt-4 pt-4 border-t border-glassBorder text-center">
+            <a href="#" onclick="switchView('home')" class="text-brandSilver hover:text-white">الرئيسية</a>
+            <a href="#" onclick="switchView('crm')" class="text-brandSilver hover:text-white">الإدارة</a>
+            <button onclick="switchView('onboarding')" class="btn-neon text-white px-6 py-2 rounded-full font-bold w-full mx-auto max-w-xs">ابدأ مشروعك</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow pt-24 px-4 md:px-12 pb-12 w-full max-w-7xl mx-auto flex flex-col justify-center">
+        
+        <!-- VIEW 1: LANDING & PORTFOLIO -->
+        <div id="view-home" class="app-view active space-y-24">
+            
+            <!-- Hero Section -->
+            <section class="flex flex-col md:flex-row items-center justify-between gap-12 mt-10 md:mt-20">
+                <div class="flex-1 space-y-6 text-center md:text-right">
+                    <div class="inline-block px-4 py-1.5 rounded-full border border-brandPurple/30 bg-brandPurple/10 text-brandPurple text-sm font-bold mb-2 backdrop-blur-sm">
+                        ✨ الفن الرقمي والإنتاج البصري
+                    </div>
+                    <h1 class="text-5xl md:text-7xl font-extrabold leading-tight">
+                        إبداع يتجاوز <br>
+                        <span class="text-gradient">الخيال الرقمي</span>
+                    </h1>
+                    <p class="text-brandSilver text-lg md:text-xl max-w-2xl leading-relaxed">
+                        نحن في <strong class="text-white">Wesam WAK</strong> نصنع تجارب بصرية مذهلة، من الموشن جرافيك السلس إلى التصاميم الجذابة التي تروي قصة علامتك التجارية بأسلوب سينمائي فاخر.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start pt-4">
+                        <button onclick="switchView('onboarding')" class="btn-neon text-white px-8 py-3.5 rounded-full font-bold text-lg shadow-neon-purple flex items-center justify-center gap-2">
+                            احجز مشروعك الآن
+                            <svg class="w-5 h-5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"></path></svg>
+                        </button>
+                        <button onclick="document.getElementById('portfolio').scrollIntoView()" class="glass-panel px-8 py-3.5 rounded-full font-bold text-lg hover:bg-white/10 transition-colors">
+                            استكشف أعمالنا
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Hero Visual Element (Abstract Glass Shapes) -->
+                <div class="flex-1 relative w-full max-w-md hidden md:block">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-br from-brandPurple to-brandCyan rounded-2xl rotate-12 opacity-50 blur-xl"></div>
+                    <div class="relative glass-panel w-full aspect-square flex items-center justify-center overflow-hidden border-brandCyan/30">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=2000&auto=format&fit=crop')] bg-cover bg-center opacity-40 mix-blend-overlay"></div>
+                        <div class="text-center z-10">
+                            <div class="w-20 h-20 mx-auto bg-white/10 rounded-full flex items-center justify-center mb-4 backdrop-blur-md border border-white/20">
+                                <svg class="w-8 h-8 text-brandCyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </div>
+                            <h3 class="text-xl font-bold">شاهد الـ Showreel</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Portfolio Section -->
+            <section id="portfolio" class="pt-10">
+                <div class="text-center mb-12">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-4">معرض <span class="text-gradient">الأعمال</span></h2>
+                    <p class="text-brandSilver">لمحة من الإبداع الذي نصنعه لعملائنا</p>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Portfolio Item 1 -->
+                    <div class="glass-panel group relative overflow-hidden cursor-pointer h-72">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-60"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-brandDark via-brandDark/50 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-4 group-hover:translate-y-0 transition-transform">
+                            <span class="text-brandCyan text-sm font-bold tracking-wider">موشن جرافيك</span>
+                            <h3 class="text-xl font-bold text-white mt-1">حملة إطلاق الهوية الجديدة</h3>
+                        </div>
+                    </div>
+                    <!-- Portfolio Item 2 -->
+                    <div class="glass-panel group relative overflow-hidden cursor-pointer h-72">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1614729939124-032f0b56c9ce?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-60"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-brandDark via-brandDark/50 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-4 group-hover:translate-y-0 transition-transform">
+                            <span class="text-brandPurple text-sm font-bold tracking-wider">تصميم 3D</span>
+                            <h3 class="text-xl font-bold text-white mt-1">تصور منتجات المستقبل</h3>
+                        </div>
+                    </div>
+                    <!-- Portfolio Item 3 -->
+                    <div class="glass-panel group relative overflow-hidden cursor-pointer h-72">
+                        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1542204165-65bf26472b9b?q=80&w=1000&auto=format&fit=crop')] bg-cover bg-center transition-transform duration-700 group-hover:scale-110 opacity-60"></div>
+                        <div class="absolute inset-0 bg-gradient-to-t from-brandDark via-brandDark/50 to-transparent opacity-80 group-hover:opacity-100 transition-opacity"></div>
+                        <div class="absolute bottom-0 left-0 right-0 p-6 translate-y-4 group-hover:translate-y-0 transition-transform">
+                            <span class="text-brandCyan text-sm font-bold tracking-wider">مونتاج سينمائي</span>
+                            <h3 class="text-xl font-bold text-white mt-1">إعلان تجاري لشركة سيارات</h3>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- VIEW 2: SMART ONBOARDING & NEGOTIATION FORM -->
+        <div id="view-onboarding" class="app-view">
+            <div class="max-w-4xl mx-auto mt-10">
+                <div class="text-center mb-10">
+                    <h2 class="text-3xl md:text-5xl font-bold mb-4">لنبدأ <span class="text-gradient">قصتك</span></h2>
+                    <p class="text-brandSilver">أخبرنا عن فكرتك، وسيقوم نظامنا الذكي باقتراح الباقة الأنسب لميزانيتك.</p>
+                </div>
+
+                <form id="clientForm" class="glass-panel p-8 md:p-12 space-y-8" onsubmit="submitForm(event)">
+                    
+                    <!-- Step 1: Basic Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-brandSilver">الاسم الكريم / الشركة</label>
+                            <input type="text" id="clientName" required class="glass-input w-full px-4 py-3" placeholder="مثال: شركة التقنية الحديثة">
+                        </div>
+                        <div class="space-y-2">
+                            <label class="block text-sm font-semibold text-brandSilver">البريد الإلكتروني أو رقم التواصل</label>
+                            <input type="text" id="clientContact" required class="glass-input w-full px-4 py-3" placeholder="name@domain.com">
+                        </div>
+                    </div>
+
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-brandSilver">فكرة المشروع (ماذا تريد أن نصنع لك؟)</label>
+                        <textarea id="projectIdea" required rows="3" class="glass-input w-full px-4 py-3 resize-none" placeholder="شرح مبسط للفكرة، مثلاً: فيديو موشن جرافيك ترويجي لتطبيق جديد..."></textarea>
+                    </div>
+
+                    <hr class="border-glassBorder">
+
+                    <!-- Step 2: Smart Price Negotiation Module -->
+                    <div class="space-y-6">
+                        <div class="flex justify-between items-end">
+                            <label class="block text-lg font-bold text-white">الميزانية المقترحة (دولار $)</label>
+                            <span id="budgetValueDisplay" class="text-3xl font-black text-brandCyan drop-shadow-[0_0_10px_rgba(6,182,212,0.8)]">$1000</span>
+                        </div>
+                        
+                        <input type="range" id="budgetSlider" min="100" max="5000" step="50" value="1000" oninput="updatePricingTier()">
+                        
+                        <!-- Smart Tier Feedback -->
+                        <div id="tierFeedback" class="p-6 rounded-xl bg-white/5 border border-white/10 flex items-start gap-4 transition-all duration-300">
+                            <div id="tierIcon" class="w-12 h-12 rounded-full flex items-center justify-center shrink-0">
+                                <!-- Icon updated via JS -->
+                            </div>
+                            <div>
+                                <h4 id="tierName" class="text-xl font-bold text-white mb-1">...</h4>
+                                <p id="tierDesc" class="text-brandSilver text-sm leading-relaxed">...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-neon w-full text-white py-4 rounded-xl font-bold text-xl shadow-neon-purple mt-8">
+                        إرسال طلب المشروع
+                    </button>
+                </form>
+
+                <!-- Success State (Hidden initially) -->
+                <div id="successState" class="hidden glass-panel p-12 text-center space-y-6">
+                    <div class="w-24 h-24 mx-auto bg-green-500/20 text-green-400 rounded-full flex items-center justify-center border border-green-500/50 shadow-[0_0_30px_rgba(34,197,94,0.3)]">
+                        <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    </div>
+                    <h3 class="text-3xl font-bold text-white">تم استلام طلبك بنجاح!</h3>
+                    <p class="text-brandSilver text-lg">سيتواصل معك فريق Wesam WAK قريباً جداً لمناقشة التفاصيل.</p>
+                    <button onclick="switchView('home')" class="glass-panel px-8 py-3 rounded-full font-bold hover:bg-white/10 transition-colors inline-block mt-4">
+                        العودة للرئيسية
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 3: CRM ADMIN DASHBOARD -->
+        <div id="view-crm" class="app-view">
+            <div class="max-w-6xl mx-auto mt-6">
+                
+                <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+                    <div>
+                        <h2 class="text-3xl font-bold text-white">لوحة تحكم <span class="text-brandPurple">العملاء</span></h2>
+                        <p class="text-brandSilver text-sm mt-1">إدارة الطلبات الواردة والتسعير (محفوظ محلياً - LocalStorage)</p>
+                    </div>
+                    <button onclick="clearCRM()" class="text-sm px-4 py-2 rounded-lg bg-red-500/20 text-red-400 hover:bg-red-500/30 border border-red-500/30 transition-colors">
+                        مسح كافة البيانات
+                    </button>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                    <div class="glass-panel p-6 border-l-4 border-l-brandCyan">
+                        <p class="text-brandSilver text-sm font-semibold">إجمالي الطلبات</p>
+                        <h3 id="statTotal" class="text-4xl font-black mt-2">0</h3>
+                    </div>
+                    <div class="glass-panel p-6 border-l-4 border-l-brandPurple">
+                        <p class="text-brandSilver text-sm font-semibold">القيمة التقديرية (دولار)</p>
+                        <h3 id="statValue" class="text-4xl font-black mt-2 text-brandPurple">$0</h3>
+                    </div>
+                    <div class="glass-panel p-6 border-l-4 border-l-green-400">
+                        <p class="text-brandSilver text-sm font-semibold">مشاريع قيد التنفيذ</p>
+                        <h3 id="statActive" class="text-4xl font-black mt-2 text-green-400">0</h3>
+                    </div>
+                </div>
+
+                <!-- Data Table -->
+                <div class="glass-panel overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-right border-collapse">
+                            <thead>
+                                <tr class="bg-white/5 border-b border-glassBorder text-brandSilver text-sm">
+                                    <th class="p-4 font-semibold w-1/5">العميل / التواصل</th>
+                                    <th class="p-4 font-semibold w-2/5">الفكرة / الباقة</th>
+                                    <th class="p-4 font-semibold w-1/5">الميزانية المقترحة</th>
+                                    <th class="p-4 font-semibold w-1/5">الحالة</th>
+                                </tr>
+                            </thead>
+                            <tbody id="crmTableBody" class="divide-y divide-glassBorder">
+                                <!-- Data injected via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                    
+                    <!-- Empty State -->
+                    <div id="crmEmptyState" class="hidden p-12 text-center">
+                        <svg class="w-16 h-16 mx-auto text-brandSilver/50 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4"></path></svg>
+                        <p class="text-brandSilver">لا توجد طلبات حتى الآن. قم بإضافة طلب من خلال "ابدأ مشروعك".</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-glassBorder bg-brandDark/80 backdrop-blur-md py-6 text-center text-brandSilver text-sm">
+        <p>&copy; <span id="year"></span> Wesam WAK Studio. All rights reserved. <br>Designed with Cyber Eclipse Theme.</p>
+    </footer>
+
+    <!-- Logic Script -->
+    <script>
+        // Set Current Year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // View Navigation Logic
+        function switchView(viewId) {
+            // Hide all
+            document.querySelectorAll('.app-view').forEach(el => {
+                el.classList.remove('active');
+            });
+            // Show target
+            document.getElementById(`view-${viewId}`).classList.add('active');
+            
+            // Close mobile menu if open
+            document.getElementById('mobileMenu').classList.add('hidden');
+
+            // View specific logic
+            if(viewId === 'onboarding') {
+                document.getElementById('clientForm').style.display = 'block';
+                document.getElementById('successState').classList.add('hidden');
+                updatePricingTier(); // initialize slider logic
+            }
+            if(viewId === 'crm') {
+                renderCRM();
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // --- Smart Price Negotiation Module ---
+        
+        const tiers = {
+            economy: {
+                name: "الباقة الاقتصادية (Economy)",
+                desc: "مناسبة للمشاريع الصغيرة. تشمل تصاميم مبنية على قوالب جاهزة مع تعديلات بسيطة وموشن جرافيك أساسي. وقت تنفيذ سريع.",
+                icon: `<svg class="w-6 h-6 text-brandSilver" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`,
+                color: "bg-brandSilver/20 border-brandSilver/50",
+                textColor: "text-brandSilver"
+            },
+            standard: {
+                name: "الباقة القياسية (Standard)",
+                desc: "الأكثر طلباً. تشمل تصاميم مخصصة، رسم شخصيات أو عناصر، تحريك متقدم (Advanced Motion)، مؤثرات صوتية احترافية.",
+                icon: `<svg class="w-6 h-6 text-brandCyan" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>`,
+                color: "bg-brandCyan/20 border-brandCyan/50 shadow-[0_0_15px_rgba(6,182,212,0.2)]",
+                textColor: "text-brandCyan"
+            },
+            pro: {
+                name: "الباقة الاحترافية (Pro Studio)",
+                desc: "الإنتاج السينمائي الفاخر. تصميم 3D، تحريك معقد، مونتاج سينمائي بمستوى عالمي، تفاصيل دقيقة تناسب العلامات التجارية الكبرى.",
+                icon: `<svg class="w-6 h-6 text-brandPurple" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>`,
+                color: "bg-brandPurple/20 border-brandPurple/50 shadow-[0_0_20px_rgba(139,92,246,0.3)]",
+                textColor: "text-brandPurple"
+            }
+        };
+
+        let currentTierKey = 'standard';
+
+        function updatePricingTier() {
+            const slider = document.getElementById('budgetSlider');
+            const display = document.getElementById('budgetValueDisplay');
+            const val = parseInt(slider.value);
+            
+            display.textContent = `$${val}`;
+
+            // Determine Tier based on Budget
+            if (val < 500) currentTierKey = 'economy';
+            else if (val >= 500 && val < 2000) currentTierKey = 'standard';
+            else currentTierKey = 'pro';
+
+            const tier = tiers[currentTierKey];
+
+            // Update UI
+            const feedbackBox = document.getElementById('tierFeedback');
+            const iconBox = document.getElementById('tierIcon');
+            
+            // Reset classes
+            feedbackBox.className = `p-6 rounded-xl flex items-start gap-4 transition-all duration-300 border ${tier.color}`;
+            iconBox.className = `w-12 h-12 rounded-full flex items-center justify-center shrink-0 bg-brandDark/50 border ${tier.color}`;
+            
+            iconBox.innerHTML = tier.icon;
+            document.getElementById('tierName').textContent = tier.name;
+            document.getElementById('tierName').className = `text-xl font-bold mb-1 ${tier.textColor}`;
+            document.getElementById('tierDesc').textContent = tier.desc;
+        }
+
+        // --- Database Logic (LocalStorage) ---
+        const DB_KEY = 'wesam_wak_clients';
+
+        function getClients() {
+            const data = localStorage.getItem(DB_KEY);
+            return data ? JSON.parse(data) : [];
+        }
+
+        function saveClient(clientData) {
+            const clients = getClients();
+            clients.unshift(clientData); // Add to beginning
+            localStorage.setItem(DB_KEY, JSON.stringify(clients));
+        }
+
+        function updateClientStatus(id, status) {
+            const clients = getClients();
+            const index = clients.findIndex(c => c.id === id);
+            if(index > -1) {
+                clients[index].status = status;
+                localStorage.setItem(DB_KEY, JSON.stringify(clients));
+                renderCRM(); // Re-render stats
+            }
+        }
+
+        function clearCRM() {
+            if(confirm('هل أنت متأكد من مسح جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء.')){
+                localStorage.removeItem(DB_KEY);
+                renderCRM();
+            }
+        }
+
+        // --- Form Submission ---
+        function submitForm(e) {
+            e.preventDefault();
+            
+            const newClient = {
+                id: Date.now().toString(),
+                name: document.getElementById('clientName').value,
+                contact: document.getElementById('clientContact').value,
+                idea: document.getElementById('projectIdea').value,
+                budget: document.getElementById('budgetSlider').value,
+                tier: tiers[currentTierKey].name,
+                status: 'جديد',
+                date: new Date().toLocaleDateString('ar-EG')
+            };
+
+            saveClient(newClient);
+
+            // Show Success UI
+            document.getElementById('clientForm').style.display = 'none';
+            document.getElementById('successState').classList.remove('hidden');
+            
+            // Reset form
+            e.target.reset();
+            document.getElementById('budgetSlider').value = 1000;
+        }
+
+        // --- CRM Rendering ---
+        function renderCRM() {
+            const clients = getClients();
+            const tbody = document.getElementById('crmTableBody');
+            const emptyState = document.getElementById('crmEmptyState');
+            
+            tbody.innerHTML = '';
+            
+            if (clients.length === 0) {
+                emptyState.classList.remove('hidden');
+                tbody.parentElement.classList.add('hidden');
+            } else {
+                emptyState.classList.add('hidden');
+                tbody.parentElement.classList.remove('hidden');
+                
+                let totalVal = 0;
+                let activeCount = 0;
+
+                clients.forEach(client => {
+                    totalVal += parseInt(client.budget);
+                    if (client.status === 'قيد التنفيذ') activeCount++;
+
+                    // Status Dropdown styling
+                    let statusColor = "text-brandSilver bg-white/5";
+                    if(client.status === 'قيد التنفيذ') statusColor = "text-brandCyan bg-brandCyan/10 border-brandCyan/30";
+                    if(client.status === 'مكتمل') statusColor = "text-green-400 bg-green-400/10 border-green-400/30";
+
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-white/5 transition-colors group";
+                    tr.innerHTML = `
+                        <td class="p-4 align-top">
+                            <div class="font-bold text-white">${client.name}</div>
+                            <div class="text-xs text-brandSilver mt-1">${client.contact}</div>
+                            <div class="text-xs text-brandSilver/50 mt-1">${client.date}</div>
+                        </td>
+                        <td class="p-4 align-top">
+                            <div class="text-sm line-clamp-2 text-white/90 mb-2">${client.idea}</div>
+                            <span class="inline-block px-2 py-1 text-xs rounded border border-brandPurple/30 bg-brandPurple/10 text-brandPurple">${client.tier}</span>
+                        </td>
+                        <td class="p-4 align-top font-bold text-brandCyan text-lg">
+                            $${client.budget}
+                        </td>
+                        <td class="p-4 align-top">
+                            <select onchange="updateClientStatus('${client.id}', this.value)" class="glass-input text-sm px-3 py-2 border ${statusColor} rounded outline-none focus:ring-1 focus:ring-brandPurple w-full">
+                                <option value="جديد" ${client.status === 'جديد' ? 'selected' : ''}>🔵 طلب جديد</option>
+                                <option value="قيد التنفيذ" ${client.status === 'قيد التنفيذ' ? 'selected' : ''}>⚡ قيد التنفيذ</option>
+                                <option value="مكتمل" ${client.status === 'مكتمل' ? 'selected' : ''}>✅ مكتمل</option>
+                                <option value="ملغي" ${client.status === 'ملغي' ? 'selected' : ''}>❌ ملغي</option>
+                            </select>
+                        </td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+                // Update Stats
+                document.getElementById('statTotal').textContent = clients.length;
+                document.getElementById('statValue').textContent = `$${totalVal}`;
+                document.getElementById('statActive').textContent = activeCount;
+            }
+        }
+
+        // Initialize
+        updatePricingTier();
+        
+        // Add a demo client if DB is empty on first load (just to show how the CRM looks)
+        window.addEventListener('DOMContentLoaded', () => {
+            if(getClients().length === 0) {
+                saveClient({
+                    id: "demo_123",
+                    name: "شركة المستقبل للتجارة",
+                    contact: "info@future-co.test",
+                    idea: "نحتاج فيديو موشن جرافيك احترافي لشرح خدمات التطبيق الخاص بنا، مع إضافة تعليق صوتي ومؤثرات سينمائية.",
+                    budget: "1800",
+                    tier: "الباقة القياسية (Standard)",
+                    status: "قيد التنفيذ",
+                    date: new Date().toLocaleDateString('ar-EG')
+                });
+            }
+        });
+
+    </script>
+</body>
+</html>
